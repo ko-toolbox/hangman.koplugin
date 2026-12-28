@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.6.5] - 2026-12-28
+
+### Changed
+- The French word list no longer has PFFT, a word with no vowel. The
+  daily word can differ from the one of the previous version.
+
 ## [1.6.4] - 2026-12-16
 
 ### Changed
