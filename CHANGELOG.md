@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.6.6] - 2026-12-31
+
+### Fixed
+- The word line no longer moves: with no letter found it sat against the
+  gallows, and dropped a little at the first letter.
+
 ## [1.6.5] - 2026-12-28
 
 ### Changed

@@ -53,6 +53,11 @@ function HangmanBoardWidget:init()
     local sample = string.rep("W", #self.board.secret, " ")
     self.word_face = fitFace("cfont", sample,
         math.floor(self.width * 0.92), math.floor(self.height * 0.16))
+    -- One baseline for every state of the word: measured on capitals and
+    -- underscores, not on the line shown (only underscores measure short, so
+    -- the word sat against the gallows and dropped at the first letter).
+    local ref = RenderText:sizeUtf8Text(0, math.huge, self.word_face, "WÉ_", true, false)
+    self.word_top, self.word_bottom = ref.y_top, ref.y_bottom
     local wrong_sample = "(" .. string.rep("W", self.board:maxWrong(), " ") .. ")"
     self.info_face = fitFace("smallinfofont", wrong_sample,
         math.floor(self.width * 0.92), math.floor(self.height * 0.08))
@@ -84,12 +89,11 @@ function HangmanBoardWidget:paintTo(bb, x, y)
     local display = board:getDisplay()
     local m = RenderText:sizeUtf8Text(0, w, self.word_face, display, true, false)
     local tx = x + math.floor((w - m.x) / 2)
-    RenderText:renderUtf8Text(bb, tx, word_y + m.y_top, self.word_face, display, true, false, C_FG)
+    RenderText:renderUtf8Text(bb, tx, word_y + self.word_top, self.word_face, display, true, false, C_FG)
 
-    -- Wrong letters label — anchored to the word's *actual* measured
-    -- bottom (not a guessed fraction of h), so it never collides with
-    -- descenders/underscores regardless of font metrics or word length.
-    local word_bottom = word_y + m.y_top + m.y_bottom
+    -- Wrong letters label — anchored to the word's measured bottom (not a
+    -- guessed fraction of h), so it never collides with the underscores.
+    local word_bottom = word_y + self.word_top + self.word_bottom
     local wrong_letters = board:getWrongLetters()
     if #wrong_letters > 0 then
         local wrong_str = "(" .. table.concat(wrong_letters, " ") .. ")"
